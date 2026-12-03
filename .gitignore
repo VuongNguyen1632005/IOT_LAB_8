@@ -1,0 +1,10 @@
+node_modules/
+.pio/
+.pio-home/
+.runtime-check/
+.tools/
+.cache/
+*.log
+.config.*
+flows_cred.json
+__pycache__/

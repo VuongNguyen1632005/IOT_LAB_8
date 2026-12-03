@@ -1,0 +1,325 @@
+[
+  {
+    "id": "bai1vn_flow",
+    "type": "tab",
+    "label": "Lab 8 - Điều khiển đèn hai chiều",
+    "disabled": false,
+    "info": "MQTT /set -> GPIO -> retained /state; GPIO is authoritative."
+  },
+  {
+    "id": "bai1vn_broker",
+    "type": "mqtt-broker",
+    "name": "EMQX Public Broker",
+    "broker": "broker.emqx.io",
+    "port": "1883",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true
+  },
+  {
+    "id": "bai1vn_base",
+    "type": "ui_base",
+    "theme": {
+      "name": "theme-dark"
+    },
+    "site": {
+      "name": "Lab 8 - Điều khiển đèn hai chiều",
+      "hideToolbar": "false",
+      "dateFormat": "DD/MM/YYYY",
+      "sizes": {
+        "sx": 48,
+        "sy": 48,
+        "gx": 10,
+        "gy": 10,
+        "cx": 10,
+        "cy": 10,
+        "px": 10,
+        "py": 10
+      }
+    }
+  },
+  {
+    "id": "bai1vn_ui_tab",
+    "type": "ui_tab",
+    "name": "bai1_vn - Điều khiển đèn hai chiều",
+    "icon": "dashboard",
+    "order": 1,
+    "disabled": false,
+    "hidden": false
+  },
+  {
+    "id": "bai1vn_control",
+    "type": "ui_group",
+    "name": "Điều khiển đèn",
+    "tab": "bai1vn_ui_tab",
+    "order": 1,
+    "disp": true,
+    "width": "6",
+    "collapse": false
+  },
+  {
+    "id": "bai1vn_feedback",
+    "type": "ui_group",
+    "name": "Phản hồi ESP32",
+    "tab": "bai1vn_ui_tab",
+    "order": 2,
+    "disp": true,
+    "width": "6",
+    "collapse": false
+  },
+  {
+    "id": "bai1vn_sensor",
+    "type": "ui_group",
+    "name": "Cảm biến DHT22",
+    "tab": "bai1vn_ui_tab",
+    "order": 3,
+    "disp": true,
+    "width": "6",
+    "collapse": false
+  },
+  {
+    "id": "bai1vn_switch",
+    "type": "ui_switch",
+    "z": "bai1vn_flow",
+    "name": "Công tắc V3",
+    "label": "Đèn LED (V3)",
+    "group": "bai1vn_control",
+    "order": 1,
+    "width": 6,
+    "height": 1,
+    "passthru": false,
+    "decouple": "false",
+    "topic": "v3",
+    "onvalue": "1",
+    "onvalueType": "str",
+    "offvalue": "0",
+    "offvalueType": "str",
+    "animate": true,
+    "x": 130,
+    "y": 100,
+    "wires": [
+      [
+        "bai1vn_command"
+      ]
+    ]
+  },
+  {
+    "id": "bai1vn_command",
+    "type": "function",
+    "z": "bai1vn_flow",
+    "name": "Ghi mốc gửi lệnh",
+    "func": "flow.set('pendingSince', Date.now());\nmsg.topic = 'iot_lab8/smart_env/bai1_vn/v3/set';\nmsg.payload = String(msg.payload);\nreturn msg;",
+    "outputs": 1,
+    "x": 360,
+    "y": 100,
+    "wires": [
+      [
+        "bai1vn_set_out"
+      ]
+    ]
+  },
+  {
+    "id": "bai1vn_set_out",
+    "type": "mqtt out",
+    "z": "bai1vn_flow",
+    "name": "V3 set (không retain)",
+    "topic": "",
+    "qos": "1",
+    "retain": "false",
+    "broker": "bai1vn_broker",
+    "x": 600,
+    "y": 100,
+    "wires": []
+  },
+  {
+    "id": "bai1vn_state_in",
+    "type": "mqtt in",
+    "z": "bai1vn_flow",
+    "name": "V3 state (retained)",
+    "topic": "iot_lab8/smart_env/bai1_vn/v3/state",
+    "qos": "1",
+    "datatype": "utf8",
+    "broker": "bai1vn_broker",
+    "x": 140,
+    "y": 200,
+    "wires": [
+      [
+        "bai1vn_feedback_fn"
+      ]
+    ]
+  },
+  {
+    "id": "bai1vn_feedback_fn",
+    "type": "function",
+    "z": "bai1vn_flow",
+    "name": "Trạng thái thật và RTT",
+    "func": "const value = String(msg.payload).trim();\nif (value !== '0' && value !== '1') return [null, null, null];\nconst sent = flow.get('pendingSince');\nconst age = sent ? Date.now() - sent : -1;\nif (sent) flow.set('pendingSince', null);\nconst state = value === '1' ? 'BẬT' : 'TẮT';\nreturn [{payload:value}, {payload:'Đèn thực tế: ' + state}, {payload:age >= 0 && age < 10000 ? 'App → ESP32 → App: ' + age + ' ms' : 'Cập nhật từ ESP32 / khởi động'}];",
+    "outputs": 3,
+    "x": 390,
+    "y": 200,
+    "wires": [
+      [
+        "bai1vn_switch"
+      ],
+      [
+        "bai1vn_state_text"
+      ],
+      [
+        "bai1vn_latency_text"
+      ]
+    ]
+  },
+  {
+    "id": "bai1vn_state_text",
+    "type": "ui_text",
+    "z": "bai1vn_flow",
+    "group": "bai1vn_feedback",
+    "order": 1,
+    "width": 6,
+    "height": 1,
+    "name": "LED thực tế",
+    "label": "Trạng thái",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "x": 650,
+    "y": 190,
+    "wires": []
+  },
+  {
+    "id": "bai1vn_latency_text",
+    "type": "ui_text",
+    "z": "bai1vn_flow",
+    "group": "bai1vn_feedback",
+    "order": 2,
+    "width": 6,
+    "height": 1,
+    "name": "Độ trễ",
+    "label": "Phản hồi",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "x": 650,
+    "y": 230,
+    "wires": []
+  },
+  {
+    "id": "bai1vn_online_in",
+    "type": "mqtt in",
+    "z": "bai1vn_flow",
+    "name": "V5 online",
+    "topic": "iot_lab8/smart_env/bai1_vn/v5",
+    "qos": "1",
+    "datatype": "utf8",
+    "broker": "bai1vn_broker",
+    "x": 130,
+    "y": 280,
+    "wires": [
+      [
+        "bai1vn_online_text"
+      ]
+    ]
+  },
+  {
+    "id": "bai1vn_online_text",
+    "type": "ui_text",
+    "z": "bai1vn_flow",
+    "group": "bai1vn_feedback",
+    "order": 3,
+    "width": 6,
+    "height": 1,
+    "name": "Kết nối",
+    "label": "ESP32",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "x": 390,
+    "y": 280,
+    "wires": []
+  },
+  {
+    "id": "bai1vn_v0_in",
+    "type": "mqtt in",
+    "z": "bai1vn_flow",
+    "name": "V0 Nhiệt độ",
+    "topic": "iot_lab8/smart_env/bai1_vn/v0",
+    "qos": "1",
+    "datatype": "utf8",
+    "broker": "bai1vn_broker",
+    "x": 140,
+    "y": 370,
+    "wires": [
+      [
+        "bai1vn_v0_gauge"
+      ]
+    ]
+  },
+  {
+    "id": "bai1vn_v0_gauge",
+    "type": "ui_gauge",
+    "z": "bai1vn_flow",
+    "name": "Nhiệt độ",
+    "group": "bai1vn_sensor",
+    "order": 1,
+    "width": 3,
+    "height": 3,
+    "gtype": "gage",
+    "title": "Nhiệt độ",
+    "label": "°C",
+    "format": "{{value}}",
+    "min": 0,
+    "max": 50,
+    "colors": [
+      "#22c55e",
+      "#facc15",
+      "#ef4444"
+    ],
+    "seg1": "",
+    "seg2": "",
+    "x": 390,
+    "y": 370,
+    "wires": []
+  },
+  {
+    "id": "bai1vn_v1_in",
+    "type": "mqtt in",
+    "z": "bai1vn_flow",
+    "name": "V1 Độ ẩm",
+    "topic": "iot_lab8/smart_env/bai1_vn/v1",
+    "qos": "1",
+    "datatype": "utf8",
+    "broker": "bai1vn_broker",
+    "x": 140,
+    "y": 440,
+    "wires": [
+      [
+        "bai1vn_v1_gauge"
+      ]
+    ]
+  },
+  {
+    "id": "bai1vn_v1_gauge",
+    "type": "ui_gauge",
+    "z": "bai1vn_flow",
+    "name": "Độ ẩm",
+    "group": "bai1vn_sensor",
+    "order": 2,
+    "width": 3,
+    "height": 3,
+    "gtype": "gage",
+    "title": "Độ ẩm",
+    "label": "%",
+    "format": "{{value}}",
+    "min": 0,
+    "max": 100,
+    "colors": [
+      "#22c55e",
+      "#facc15",
+      "#ef4444"
+    ],
+    "seg1": "",
+    "seg2": "",
+    "x": 390,
+    "y": 440,
+    "wires": []
+  }
+]

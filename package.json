@@ -1,0 +1,31 @@
+{
+  "name": "iot-lab8-nodered-wokwi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lab 8 ESP32 MQTT state sync with Node-RED and Wokwi",
+  "scripts": {
+    "bai1": "node-red --userDir . --settings ./nodered-settings.js ./bai1/flows.json",
+    "bai2": "node-red --userDir . --settings ./nodered-settings.js ./bai2/flows.json",
+    "bai3": "node-red --userDir . --settings ./nodered-settings.js ./bai3/flows.json",
+    "bai4": "node-red --userDir . --settings ./nodered-settings.js ./bai4/flows.json",
+    "bai5": "node-red --userDir . --settings ./nodered-settings.js ./bai5/flows.json",
+    "bai1_vn": "node-red --userDir . --settings ./nodered-settings.js ./bai1_vn/flows.json",
+    "bai2_vn": "node-red --userDir . --settings ./nodered-settings.js ./bai2_vn/flows.json",
+    "bai3_vn": "node-red --userDir . --settings ./nodered-settings.js ./bai3_vn/flows.json",
+    "build:bai1": "pio run -d bai1/wokwi",
+    "build:bai2": "pio run -d bai2/wokwi",
+    "build:bai3": "pio run -d bai3/wokwi",
+    "build:bai4": "pio run -d bai4/wokwi",
+    "build:bai5": "pio run -d bai5/wokwi",
+    "build:bai1_vn": "pio run -d bai1_vn/wokwi",
+    "build:bai2_vn": "pio run -d bai2_vn/wokwi",
+    "build:bai3_vn": "pio run -d bai3_vn/wokwi",
+    "test:static": "python scripts/validate.py && node scripts/validate-functions.cjs",
+    "test:runtime": "node scripts/test-runtime.cjs",
+    "test:mqtt": "node scripts/test-mqtt-integration.cjs"
+  },
+  "dependencies": {
+    "node-red": "^4.0.9",
+    "node-red-dashboard": "^3.6.5"
+  }
+}
