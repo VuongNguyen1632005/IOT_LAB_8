@@ -1,6 +1,5 @@
-# Lab 8 – Đồng bộ trạng thái ESP32 và Dashboard
+# Lab 8 
 
-Lab 8 gồm năm bài trên lớp (`bai1`–`bai5`) và ba bài về nhà (`bai1_vn`–`bai3_vn`). Mỗi bài có `flows.json` để chạy Node-RED và thư mục `wokwi/` chứa chương trình ESP32 cùng sơ đồ mạch. Cách chia thư mục theo [Lab 7](https://github.com/maihuy1301/2026_iot_lab7).
 
 ## Chuẩn bị một lần
 
